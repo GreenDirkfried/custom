@@ -30,12 +30,184 @@ if minetest.get_modpath("mobs_monster") then
 		{name = "default:stone_with_tin", chance = 10, min = 1, max = 1},
 	}
 
+	local mese_monster_types = {
+
+		{ -- red
+			y_min = -20,
+			y_max = -1000,
+			damage = 2,
+			reach = 3,
+			hp_min = 15,
+			hp_max = 25,
+			armor = 80,
+			skins = {"mobs_mese_monster_red.png"},
+			immune_to = {
+				{"default:pick_wood", 0},
+				{"default:shovel_wood", 0},
+				{"default:axe_wood", 0},
+				{"default:sword_wood", 0}
+			},
+			drops = {
+				{name = "default:mese_crystal", chance = 15, min = 0, max = 1},
+				{name = "default:mese_crystal_fragment", chance = 2, min = 0, max = 1},
+				{name = "default:stone_with_mese", chance = 10, min = 1, max = 1},
+			},
+			arrow_override = function(self)
+				self.velocity = 6
+				self.damage = 2
+			end
+		},
+
+		{ -- green
+			y_min = -1001,
+			y_max = -2000,
+			damage = 3,
+			reach = 3,
+			hp_min = 20,
+			hp_max = 30,
+			armor = 75,
+			skins = {"mobs_mese_monster_green.png"},
+			immune_to = {
+				{"default:pick_wood", 0},
+				{"default:shovel_wood", 0},
+				{"default:axe_wood", 0},
+				{"default:sword_wood", 0},
+				{"default:pick_stone", 0},
+				{"default:shovel_stone", 0},
+				{"default:axe_stone", 0},
+				{"default:sword_stone", 0}
+			},
+			drops = {
+				{name = "default:mese_crystal", chance = 12, min = 0, max = 1},
+				{name = "default:mese_crystal_fragment", chance = 1, min = 0, max = 1},
+				{name = "default:stone_with_mese", chance = 10, min = 1, max = 1},
+			},
+			arrow_override = function(self)
+				self.velocity = 6
+				self.damage = 2
+			end
+		},
+
+		{ -- blue
+			y_min = -2001,
+			y_max = -3000,
+			damage = 3,
+			reach = 4,
+			hp_min = 25,
+			hp_max = 35,
+			armor = 70,
+			skins = {"mobs_mese_monster_blue.png"},
+			immune_to = {
+				{"default:pick_wood", 0},
+				{"default:shovel_wood", 0},
+				{"default:axe_wood", 0},
+				{"default:sword_wood", 0},
+				{"default:pick_stone", 0},
+				{"default:shovel_stone", 0},
+				{"default:axe_stone", 0},
+				{"default:sword_stone", 0},
+				{"default:pick_bronze", 0},
+				{"default:shovel_bronze", 0},
+				{"default:axe_bronze", 0},
+				{"default:sword_bronze", 0}
+			},
+			drops = {
+				{name = "default:mese", chance = 15, min = 0, max = 1},
+				{name = "default:mese_crystal", chance = 9, min = 0, max = 2},
+				{name = "default:mese_crystal_fragment", chance = 1, min = 0, max = 2},
+				{name = "default:stone_with_mese", chance = 10, min = 1, max = 1},
+			},
+			arrow_override = function(self)
+				self.velocity = 7
+				self.damage = 3
+			end
+		},
+
+		{ -- purple
+			y_min = -3000,
+			y_max = -31000,
+			damage = 4,
+			reach = 5,
+			hp_min = 30,
+			hp_max = 40,
+			armor = 60,
+			skins = {"mobs_mese_monster_purple.png"},
+			immune_to = {
+				{"default:pick_wood", 0},
+				{"default:shovel_wood", 0},
+				{"default:axe_wood", 0},
+				{"default:sword_wood", 0},
+				{"default:pick_stone", 0},
+				{"default:shovel_stone", 0},
+				{"default:axe_stone", 0},
+				{"default:sword_stone", 0},
+				{"default:pick_bronze", 0},
+				{"default:shovel_bronze", 0},
+				{"default:axe_bronze", 0},
+				{"default:sword_bronze", 0},
+				{"default:pick_steel", 0},
+				{"default:shovel_steel", 0},
+				{"default:axe_steel", 0},
+				{"default:sword_steel", 0}
+			},
+			drops = {
+				{name = "default:mese", chance = 9, min = 0, max = 1},
+				{name = "default:mese_crystal", chance = 6, min = 0, max = 2},
+				{name = "default:mese_crystal_fragment", chance = 1, min = 0, max = 3},
+				{name = "default:stone_with_mese", chance = 10, min = 1, max = 1},
+			},
+			arrow_override = function(self)
+				self.velocity = 8
+				self.damage = 4
+			end
+		}
+	}
+
 	local def = minetest.registered_entities["mobs_monster:mese_monster"]
 	def.drops = {
 		{name = "default:mese_crystal", chance = 9, min = 0, max = 2},
 		{name = "default:mese_crystal_fragment", chance = 1, min = 0, max = 2},
 		{name = "default:stone_with_mese", chance = 10, min = 1, max = 1},
 	}
+	-- check surroundings and spawn specific mese monster
+	def.on_spawn = function(self)
+
+		local pos = self.object:get_pos()
+
+		-- quick update self function
+		local function update(self, def)
+
+			self.object:set_properties({textures = def.skins})
+			self.base_texture = def.skins
+
+			-- added by mobs_redo
+			self.hp_min = def.hp_min
+			self.hp_max = def.hp_max
+			self.health = math.random(self.hp_min, self.hp_max)
+			self.damage = def.damage
+			self.reach = def.reach
+			self.armor = def.armor
+			self.immune_to = def.immune_to
+			self.drops = def.drops
+			self.arrow_override = def.arrow_override
+		end
+
+		-- Normal spawn case
+		for name, def in pairs(mese_monster_types) do
+
+			if pos.y <= def.y_min and pos.y >= def.y_max then
+
+				update(self, def)
+
+				return true
+			end
+		end
+
+		-- catch case if all else fails random it
+		update(self, mese_monster_types[math.random(4)])
+
+		return true
+	end
 
 	local def = minetest.registered_entities["mobs_monster:oerkki"]
 	def.drops = {
@@ -108,7 +280,7 @@ if minetest.get_modpath("mobs_monster") then
 
 				if tmp.drops then self.drops = tmp.drops end
 
-				return true
+				break
 			end
 		end
 
@@ -156,10 +328,20 @@ if minetest.get_modpath("moreores") then
 
 			{	nodes = {"custom:crystal_dirt", "custom:crystal_spike"},
 				skins = {"mobs_spider_crystal.png"},
-				docile = true, immune_to = {{"custom:crystal_spike", 0}},
+				docile = true,
+				immune_to = {{"custom:crystal_spike", 0}},
 				drops = {
 					{name = "farming:string", chance = 1, min = 0, max = 2},
-					{name = "custom:crystal_spike", chance = 15, min = 1, max = 2},
+					{name = "custom:crystal_spike", chance = 15, min = 1, max = 1},
+					{name = "moreores:mineral_silver", chance = 10, min = 1, max = 1}}
+			},
+
+			{	nodes = {"default:permafrost_with_stones", "default:dirt_with_coniferous_litter",
+				"ethereal:gray_dirt"},
+				skins = {"mobs_spider_dark.png"},
+				docile = nil,
+				shoot = true,
+				drops = {
 					{name = "moreores:mineral_silver", chance = 10, min = 1, max = 1}}
 			}
 		}
@@ -169,48 +351,48 @@ if minetest.get_modpath("moreores") then
 			{name = "farming:string", chance = 1, min = 0, max = 2},
 			{name = "moreores:mineral_silver", chance = 10, min = 1, max = 1},
 		}
--- check surrounding nodes and spawn a specific spider
-	def.on_spawn = function(self)
-		local pos = self.object:get_pos() ; pos.y = pos.y - 1
-		local tmp
+		-- check surrounding nodes and spawn a specific spider
+		def.on_spawn = function(self)
 
-		for n = 1, #spider_types do
+			local pos = self.object:get_pos() ; pos.y = pos.y - 1
+			local tmp
 
-			tmp = spider_types[n]
+			for n = 1, #spider_types do
 
-			if minetest.find_node_near(pos, 1, tmp.nodes) then
+				tmp = spider_types[n]
 
-				self.base_texture = tmp.skins
-				self.object:set_properties({textures = tmp.skins})
-				self.docile_by_day = tmp.docile
+				if core.find_node_near(pos, 1, tmp.nodes) then
 
-				if tmp.drops then self.drops = tmp.drops end
+					self.base_texture = tmp.skins
+					self.docile_by_day = tmp.docile
 
-				if tmp.immune_to then self.immune_to = tmp.immune_to end
+					if tmp.drops then self.drops = tmp.drops end
 
-				if tmp.shoot then
-					self.attack_type = "dogshoot"
-					self.arrow = "mobs_monster:cobweb"
-					self.dogshoot_switch = 1
-					self.dogshoot_count_max = 60
-					self.dogshoot_count2_max = 20
-					self.shoot_interval = 2
-					self.shoot_offset = 2
+					if tmp.immune_to then self.immune_to = tmp.immune_to end
+
+					if tmp.shoot then
+						self.attack_type = "dogshoot"
+						self.arrow = "mobs_monster:cobweb"
+						self.dogshoot_switch = 1
+						self.dogshoot_count_max = 12
+						self.dogshoot_count2_max = 5
+						self.shoot_interval = 2
+						self.shoot_offset = 0.1
+					end
+
+					local props = {textures = tmp.skins}
+
+					if tmp.small then
+						props.collisionbox = {-0.2, -0.15, -0.2, 0.2, 0, 0.2}
+						props.visual_size = {x = 0.25, y = 0.25}
+					end
+
+					self.object:set_properties(props) ; break
 				end
-
-				if tmp.small then
-
-					self.object:set_properties({
-						collisionbox = {-0.2, -0.2, -0.2, 0.2, 0, 0.2},
-						visual_size = {x = 0.25, y = 0.25}
-					})
-				end
-
-				return true
 			end
+
+			return true -- run only once, false/nil runs every activation
 		end
-		return true -- run only once, false/nil runs every activation
-	end
 
 		local def = minetest.registered_entities["mobs_monster:obsidian_flan"]
 		def.drops = {
